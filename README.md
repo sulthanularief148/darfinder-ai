@@ -1,5 +1,7 @@
 # DarFinder AI
 
+**Live:** [darfinder-ai.vercel.app](https://darfinder-ai.vercel.app)
+
 > AI-powered property assistant for the Dubai real estate market
 
 A full-stack portfolio project demonstrating **natural language search**, **AI content generation**, **hybrid vector ranking**, and a **luxury dark-first UI** — built with Next.js, Supabase, Google Gemini, and pgvector.
