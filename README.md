@@ -4,6 +4,24 @@
 
 A full-stack portfolio project demonstrating **natural language search**, **AI content generation**, **hybrid vector ranking**, and a **luxury dark-first UI** — built with Next.js, Supabase, Google Gemini, and pgvector.
 
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres_+_pgvector-3FCF8E?logo=supabase&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google_Gemini-AI-8E75B2?logo=googlegemini&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-33_tests-6E9F18?logo=vitest&logoColor=white)
+
+## Table of contents
+
+- [Architecture](#architecture)
+- [Key Features](#key-features)
+- [Tech Stack](#tech-stack)
+- [Security Design](#security-design)
+- [Local Setup](#local-setup)
+- [Available Scripts](#available-scripts)
+- [Project Structure](#project-structure)
+- [Testing](#testing)
+- [Deploy](#deploy)
+
 ## Architecture
 
 ```mermaid
@@ -99,8 +117,8 @@ If Gemini returns invalid JSON:
 ### 1. Clone and install
 
 ```bash
-git clone <repo-url>
-cd darfinder
+git clone https://github.com/sulthanularief148/darfinder-ai.git
+cd darfinder-ai
 npm install
 ```
 
@@ -110,13 +128,26 @@ npm install
 cp .env.example .env.local
 ```
 
-Fill in your Supabase and Gemini credentials:
+Fill in the values (all names below are read by the code; never commit real keys):
+
+| Variable | Required | Where to get it / purpose |
+|----------|----------|---------------------------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase → Project Settings → API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase → Project Settings → API (public anon key) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Supabase → Project Settings → API. Server-only; used for enquiry → lead creation and seeding |
+| `GEMINI_API_KEY` | Yes | [Google AI Studio](https://aistudio.google.com/apikey) |
+| `GEMINI_MODEL` | No | Text model, defaults to `gemini-2.0-flash` in `.env.example` |
+| `GEMINI_EMBEDDING_MODEL` | No | Embedding model, defaults to `gemini-embedding-001` in `.env.example` |
+| `RATE_LIMIT_SALT` | Recommended | Any random string (`openssl rand -hex 32`), used as the salt when hashing IPs |
+| `DEMO_AGENT_EMAIL` / `DEMO_AGENT_PASSWORD` | No | Demo agent account created by `npm run seed` |
+| `NEXT_PUBLIC_DEMO_AGENT_EMAIL` / `NEXT_PUBLIC_DEMO_AGENT_PASSWORD` | No | Lets the login page offer a one-click demo sign-in |
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 GEMINI_API_KEY=your-gemini-api-key
+RATE_LIMIT_SALT=change-me-to-a-random-string
 ```
 
 ### 3. Run migrations
@@ -145,7 +176,19 @@ Generates 768-dimension vectors for all properties using Gemini's embedding mode
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). Agent pages live under `/agent` and require sign-in (`/auth/login`).
+
+## Available Scripts
+
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Start the Next.js dev server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npm run seed` | Seed 80 fictional properties and the demo agent (`tsx scripts/seed.ts`) |
+| `npm run embeddings` | Generate pgvector embeddings for all properties (`tsx scripts/generate-embeddings.ts`) |
+| `npm test` | Run the Vitest suite in watch mode |
 
 ## Project Structure
 
@@ -179,7 +222,7 @@ src/
 │   ├── queries/            # Query builders
 │   ├── rate-limit.ts       # Sliding window rate limiter
 │   └── utils.ts            # Format helpers
-├── hooks/                  # React hooks (compare, search)
+├── hooks/                  # React hooks (property compare selection)
 ├── types/                  # Shared TypeScript types
 └── __tests__/              # Vitest test suite
 ```
@@ -217,8 +260,12 @@ Optimized for **Vercel**:
 vercel deploy
 ```
 
-Set environment variables in Vercel project settings. The app uses Edge-compatible APIs and no native Node.js modules.
+Set the environment variables above in the Vercel project settings. Apply the Supabase migrations and run the seed and embeddings scripts against your production database before the first deploy.
 
-## License
+## Further reading
 
-MIT
+`LEARNING.md` walks through the codebase file by file and covers the main design decisions in question-and-answer form.
+
+---
+
+Built by Sulthanul Arief — WebFarm Technovate (https://webfarmtech.com) · https://arief.pro
